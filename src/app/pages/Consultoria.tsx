@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Send, Bot, User, Lightbulb, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Send, Bot, User, Lightbulb, CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -11,23 +12,23 @@ const suggestedTopics = [
   'Quais adaptações físicas são obrigatórias?',
   'Como treinar minha equipe em Libras?',
   'Qual o custo médio de implementação?',
-  'Como cumprir a lei de cotas (Lei 8.213)?',
+  'Como cumprir a Lei de Cotas?',
 ];
 
 const mockResponses: Record<string, string> = {
-  default: 'Entendo sua questão sobre acessibilidade. Para adequar seu negócio, recomendo começar por uma auditoria completa. Nosso diagnóstico pode identificar as principais lacunas e priorizar ações com melhor custo-benefício. Posso ajudar com aspectos específicos: acessibilidade digital, física, comunicacional ou de RH?',
-  wcag: 'Para adequar seu site às normas WCAG 2.1 nível AA, recomendo: 1) Garantir navegação completa por teclado; 2) Adicionar textos alternativos em imagens; 3) Usar contraste mínimo de 4.5:1 para textos; 4) Tornar formulários compatíveis com leitores de tela; 5) Adicionar legendas em vídeos. Ferramentas como WAVE e aXe podem ajudar na auditoria automática.',
-  fisica: 'Adaptações físicas obrigatórias segundo NBR 9050: 1) Rampas com inclinação máxima 8.33%; 2) Banheiros acessíveis com barras de apoio; 3) Sinalização tátil no piso; 4) Vagas reservadas (2% do total); 5) Portas com 80cm de largura mínima; 6) Elevadores acessíveis em prédios com mais de um pavimento. O custo varia, mas é possível implementar por etapas priorizando rotas acessíveis.',
-  libras: 'Para treinar sua equipe em Libras: 1) Contrate cursos certificados (presenciais ou online); 2) Comece com vocabulário básico de atendimento; 3) Considere ter pelo menos um intérprete certificado; 4) Use apps como Hand Talk ou VLibras como apoio; 5) Promova cultura inclusiva com workshops. O tempo médio para proficiência básica é de 6-12 meses com prática regular.',
-  custo: 'O custo de implementação varia conforme o porte e necessidades. Média estimada: 1) Pequena empresa: R$ 15-50 mil (adaptações básicas, site, treinamento inicial); 2) Média empresa: R$ 80-200 mil (auditoria completa, reformas, sistemas); 3) Grande empresa: R$ 300 mil+ (transformação estrutural, tecnologia, RH). Mas há benefícios fiscais, incentivos e ROI positivo a médio prazo via ampliação de mercado e conformidade legal.',
-  cotas: 'A Lei 8.213/91 (Lei de Cotas) exige: 1) 100+ funcionários: 2% PcD; 2) 201-500: 3%; 3) 501-1000: 4%; 4) 1001+: 5%. Para cumprir: 1) Faça recrutamento ativo em plataformas especializadas; 2) Adapte ambiente de trabalho; 3) Ofereça suporte e acessibilidade; 4) Treine gestores em inclusão; 5) Documente tudo para fiscalização. Parcerias com ONGs e consultorias especializadas facilitam o processo.',
+  default: 'Para começar, recomendo um diagnóstico inicial, definição de prioridades e plano de ação com responsáveis e prazos. Posso orientar sobre acessibilidade digital, física, comunicação, treinamentos ou RH.',
+  wcag: 'Para adequar um site às WCAG, priorize navegação por teclado, foco visível, textos alternativos, contraste adequado, formulários com rótulos, mensagens de erro claras e compatibilidade com leitores de tela.',
+  fisica: 'Em acessibilidade física, verifique rotas acessíveis, rampas, portas e circulação, banheiros adaptados, sinalização visual e tátil, balcões de atendimento e vagas reservadas conforme a NBR 9050.',
+  libras: 'Para treinar a equipe em Libras, comece com vocabulário de atendimento, frases frequentes, prática supervisionada e orientação sobre quando acionar intérpretes ou canais alternativos.',
+  custo: 'O custo depende do porte da empresa, estado atual e escopo. Uma boa prática é separar ações imediatas, melhorias de médio prazo e adaptações estruturais, sempre com orçamento e evidências documentadas.',
+  cotas: 'A Lei de Cotas exige percentuais de contratação de pessoas com deficiência para empresas com 100 ou mais empregados. Além de contratar, é essencial garantir acessibilidade, adaptação razoável e retenção.',
 };
 
 export function Consultoria() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: 'Olá! Sou seu consultor virtual de acessibilidade. Como posso ajudar sua empresa hoje? Posso orientar sobre legislação, implementação, custos, treinamentos e boas práticas.',
+      content: 'Olá! Sou o consultor virtual da AccessPro. Posso ajudar com legislação, diagnóstico, treinamentos, acessibilidade digital, adaptações físicas e plano de ação.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -35,28 +36,21 @@ export function Consultoria() {
   const handleSend = () => {
     if (!input.trim()) return;
 
-    const userMessage: Message = { role: 'user', content: input };
-    setMessages([...messages, userMessage]);
+    const currentInput = input;
+    setMessages((prev) => [...prev, { role: 'user', content: currentInput }]);
 
     setTimeout(() => {
+      const lowerInput = currentInput.toLowerCase();
       let response = mockResponses.default;
-      const lowerInput = input.toLowerCase();
 
-      if (lowerInput.includes('wcag') || lowerInput.includes('site') || lowerInput.includes('digital')) {
-        response = mockResponses.wcag;
-      } else if (lowerInput.includes('física') || lowerInput.includes('rampa') || lowerInput.includes('banheiro')) {
-        response = mockResponses.fisica;
-      } else if (lowerInput.includes('libras') || lowerInput.includes('treina')) {
-        response = mockResponses.libras;
-      } else if (lowerInput.includes('custo') || lowerInput.includes('preço') || lowerInput.includes('investimento')) {
-        response = mockResponses.custo;
-      } else if (lowerInput.includes('cota') || lowerInput.includes('8.213')) {
-        response = mockResponses.cotas;
-      }
+      if (lowerInput.includes('wcag') || lowerInput.includes('site') || lowerInput.includes('digital')) response = mockResponses.wcag;
+      if (lowerInput.includes('física') || lowerInput.includes('rampa') || lowerInput.includes('banheiro')) response = mockResponses.fisica;
+      if (lowerInput.includes('libras') || lowerInput.includes('treina')) response = mockResponses.libras;
+      if (lowerInput.includes('custo') || lowerInput.includes('preço') || lowerInput.includes('investimento')) response = mockResponses.custo;
+      if (lowerInput.includes('cota') || lowerInput.includes('8.213')) response = mockResponses.cotas;
 
-      const assistantMessage: Message = { role: 'assistant', content: response };
-      setMessages((prev) => [...prev, assistantMessage]);
-    }, 1000);
+      setMessages((prev) => [...prev, { role: 'assistant', content: response }]);
+    }, 500);
 
     setInput('');
   };
@@ -67,31 +61,22 @@ export function Consultoria() {
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold mb-4">Consultoria Virtual</h1>
           <p className="text-lg text-muted-foreground">
-            Tire suas dúvidas e receba orientações personalizadas sobre acessibilidade empresarial
+            Tire dúvidas e receba orientações iniciais sobre acessibilidade empresarial.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
-            <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="h-[500px] overflow-y-auto p-6 space-y-4">
+            <div className="bg-card border border-border rounded-lg overflow-hidden">
+              <div className="h-[500px] overflow-y-auto p-6 space-y-4" aria-live="polite">
                 {messages.map((message, index) => (
-                  <div
-                    key={index}
-                    className={`flex gap-3 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                  >
+                  <div key={index} className={`flex gap-3 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                     {message.role === 'assistant' && (
-                      <div className="w-8 h-8 bg-gradient-to-br from-blue-900 to-blue-700 rounded-full flex items-center justify-center flex-shrink-0">
+                      <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
                         <Bot className="w-5 h-5 text-white" />
                       </div>
                     )}
-                    <div
-                      className={`max-w-[80%] p-4 rounded-lg ${
-                        message.role === 'user'
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted'
-                      }`}
-                    >
+                    <div className={`max-w-[80%] p-4 rounded-lg ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-blue-50'}`}>
                       <p className="whitespace-pre-line">{message.content}</p>
                     </div>
                     {message.role === 'user' && (
@@ -109,14 +94,12 @@ export function Consultoria() {
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                     placeholder="Digite sua pergunta sobre acessibilidade..."
                     className="flex-1 px-4 py-3 rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary"
+                    aria-label="Pergunta para consultoria virtual"
                   />
-                  <button
-                    onClick={handleSend}
-                    className="bg-primary text-primary-foreground px-6 py-3 rounded-lg hover:opacity-90 transition-opacity"
-                  >
+                  <button type="button" onClick={handleSend} className="bg-primary text-primary-foreground px-6 py-3 rounded-lg hover:bg-blue-800 transition-colors" aria-label="Enviar pergunta">
                     <Send className="w-5 h-5" />
                   </button>
                 </div>
@@ -124,47 +107,33 @@ export function Consultoria() {
             </div>
           </div>
 
-          <div className="space-y-6">
-            <div className="bg-card border border-border rounded-xl p-6">
+          <aside className="space-y-6">
+            <div className="bg-card border border-border rounded-lg p-6">
               <div className="flex items-center gap-2 mb-4">
-                <Lightbulb className="w-5 h-5 text-yellow-600" />
-                <h3 className="font-semibold">Tópicos Sugeridos</h3>
+                <Lightbulb className="w-5 h-5 text-primary" />
+                <h2 className="font-semibold">Tópicos sugeridos</h2>
               </div>
               <div className="space-y-2">
-                {suggestedTopics.map((topic, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setInput(topic)}
-                    className="w-full text-left p-3 rounded-lg hover:bg-muted transition-colors text-sm border border-border"
-                  >
+                {suggestedTopics.map((topic) => (
+                  <button key={topic} type="button" onClick={() => setInput(topic)} className="w-full text-left p-3 rounded-lg hover:bg-blue-50 transition-colors text-sm border border-border">
                     {topic}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-blue-900 to-blue-700 rounded-xl p-6 text-white">
-              <h3 className="font-semibold mb-3">Próximos Passos</h3>
-              <ul className="space-y-2 text-sm">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                  <span>Faça o diagnóstico completo</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                  <span>Priorize ações de maior impacto</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                  <span>Implemente gradualmente</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                  <span>Monitore métricas no dashboard</span>
-                </li>
+            <div className="bg-primary rounded-lg p-6 text-white">
+              <h2 className="font-semibold mb-3">Próximos passos</h2>
+              <ul className="space-y-2 text-sm mb-5">
+                <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" />Faça o diagnóstico completo</li>
+                <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" />Priorize ações de maior impacto</li>
+                <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" />Capacite a equipe</li>
               </ul>
+              <Link to="/diagnostico" className="inline-flex w-full justify-center bg-white text-primary px-4 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors">
+                Iniciar diagnóstico
+              </Link>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
     </div>

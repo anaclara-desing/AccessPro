@@ -1,53 +1,57 @@
-import { Accessibility, Mail, Phone, MapPin } from 'lucide-react';
+import { Accessibility, Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router';
 
 export function Footer() {
   return (
-    <footer className="bg-card border-t border-border mt-auto">
+    <footer className="bg-white border-t border-border mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-900 to-blue-700 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
                 <Accessibility className="w-5 h-5 text-white" />
               </div>
-              <span className="font-semibold">AccessPro</span>
+              <span className="font-semibold text-primary">AccessPro</span>
             </div>
             <p className="text-sm text-muted-foreground">
-              Transformando empresas através da acessibilidade e inclusão.
+              Soluções profissionais para acessibilidade, inclusão e conformidade empresarial.
             </p>
           </div>
 
           <div>
-            <h3 className="font-semibold mb-4">Links Rápidos</h3>
+            <h2 className="font-semibold mb-4">Links rápidos</h2>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/" className="text-muted-foreground hover:text-foreground transition-colors">Início</Link></li>
-              <li><Link to="/diagnostico" className="text-muted-foreground hover:text-foreground transition-colors">Diagnóstico</Link></li>
-              <li><Link to="/consultoria" className="text-muted-foreground hover:text-foreground transition-colors">Consultoria</Link></li>
-              <li><Link to="/treinamentos" className="text-muted-foreground hover:text-foreground transition-colors">Treinamentos</Link></li>
+              <li><Link to="/" className="text-muted-foreground hover:text-primary transition-colors">Início</Link></li>
+              <li><Link to="/diagnostico" className="text-muted-foreground hover:text-primary transition-colors">Diagnóstico</Link></li>
+              <li><Link to="/consultoria" className="text-muted-foreground hover:text-primary transition-colors">Consultoria</Link></li>
+              <li><Link to="/treinamentos" className="text-muted-foreground hover:text-primary transition-colors">Treinamentos</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-semibold mb-4">Recursos</h3>
+            <h2 className="font-semibold mb-4">Recursos</h2>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/blog" className="text-muted-foreground hover:text-foreground transition-colors">Blog</Link></li>
-              <li><Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors">Dashboard</Link></li>
-              <li><a href="#" className="text-muted-foreground hover:text-foreground transition-colors">Legislação</a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-foreground transition-colors">Boas Práticas</a></li>
+              <li><Link to="/blog" className="text-muted-foreground hover:text-primary transition-colors">Artigos e guias</Link></li>
+              <li><Link to="/dashboard" className="text-muted-foreground hover:text-primary transition-colors">Dashboard</Link></li>
+              <li><Link to="/blog" className="text-muted-foreground hover:text-primary transition-colors">Legislação</Link></li>
+              <li><Link to="/blog" className="text-muted-foreground hover:text-primary transition-colors">Boas práticas</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-semibold mb-4">Contato</h3>
+            <h2 className="font-semibold mb-4">Contato</h2>
             <ul className="space-y-2 text-sm">
-              <li className="flex items-center gap-2 text-muted-foreground">
-                <Mail className="w-4 h-4" />
-                <span>contato@accesspro.com.br</span>
+              <li>
+                <a href="mailto:contato@accesspro.com.br" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
+                  <Mail className="w-4 h-4" />
+                  <span>contato@accesspro.com.br</span>
+                </a>
               </li>
-              <li className="flex items-center gap-2 text-muted-foreground">
-                <Phone className="w-4 h-4" />
-                <span>(11) 9999-9999</span>
+              <li>
+                <a href="tel:+5511999999999" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
+                  <Phone className="w-4 h-4" />
+                  <span>(11) 99999-9999</span>
+                </a>
               </li>
               <li className="flex items-center gap-2 text-muted-foreground">
                 <MapPin className="w-4 h-4" />

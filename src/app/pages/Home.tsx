@@ -1,31 +1,82 @@
-import { ArrowRight, CheckCircle, Users, Target, Award } from 'lucide-react';
+import { ArrowRight, Award, CheckCircle, Target, Users } from 'lucide-react';
 import { Link } from 'react-router';
+
+const reasons = [
+  {
+    icon: Users,
+    title: 'Atendimento para mais pessoas',
+    text: 'Acessibilidade amplia o alcance da empresa e melhora a experiência de clientes, colaboradores e visitantes.',
+  },
+  {
+    icon: Target,
+    title: 'Conformidade com normas',
+    text: 'Ajudamos a mapear requisitos da LBI, da Lei de Cotas, da NBR 9050 e das diretrizes WCAG para canais digitais.',
+  },
+  {
+    icon: Award,
+    title: 'Reputação e governança',
+    text: 'Empresas acessíveis demonstram responsabilidade social, fortalecem indicadores ESG e reduzem riscos operacionais.',
+  },
+];
+
+const solutions = [
+  {
+    to: '/diagnostico',
+    title: 'Diagnóstico Empresarial',
+    text: 'Avalie acessibilidade física, digital, atendimento e RH com recomendações prioritárias.',
+    action: 'Iniciar diagnóstico',
+  },
+  {
+    to: '/consultoria',
+    title: 'Consultoria Virtual',
+    text: 'Receba orientação inicial sobre normas, custos, implantação e próximos passos.',
+    action: 'Acessar consultoria',
+  },
+  {
+    to: '/treinamentos',
+    title: 'Treinamentos Corporativos',
+    text: 'Capacite equipes em atendimento acessível, Libras, WCAG, tecnologias assistivas e compliance.',
+    action: 'Ver treinamentos',
+  },
+  {
+    to: '/dashboard',
+    title: 'Dashboard de Métricas',
+    text: 'Acompanhe indicadores de evolução, conformidade e treinamentos concluídos.',
+    action: 'Ver dashboard',
+  },
+  {
+    to: '/blog',
+    title: 'Artigos e Guias',
+    text: 'Consulte conteúdos sobre legislação, boas práticas, tecnologia e inclusão.',
+    action: 'Explorar recursos',
+  },
+];
 
 export function Home() {
   return (
     <div className="min-h-screen">
-      <section className="relative bg-gradient-to-br from-blue-900 via-blue-800 to-slate-700 text-white py-20">
+      <section className="relative bg-primary text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Acessibilidade que Transforma Empresas
+              Acessibilidade profissional para empresas
             </h1>
-            <p className="text-xl md:text-2xl mb-8 text-blue-100">
-              Soluções completas para tornar seu negócio mais inclusivo, acessível e preparado para o futuro.
+            <p className="text-xl md:text-2xl mb-8 text-blue-50">
+              Diagnóstico, consultoria e treinamentos para tornar sua operação mais inclusiva, acessível e preparada para auditorias.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
                 to="/diagnostico"
-                className="inline-flex items-center justify-center gap-2 bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold hover:bg-blue-50 transition-colors"
+                className="inline-flex items-center justify-center gap-2 bg-white text-primary px-8 py-4 rounded-lg font-semibold hover:bg-blue-50 transition-colors"
               >
-                Fazer Diagnóstico
+                Fazer diagnóstico
                 <ArrowRight className="w-5 h-5" />
               </Link>
               <Link
-                to="/consultoria"
-                className="inline-flex items-center justify-center gap-2 bg-blue-700 text-white px-8 py-4 rounded-lg font-semibold hover:bg-blue-800 transition-colors border-2 border-blue-500"
+                to="/treinamentos"
+                className="inline-flex items-center justify-center gap-2 bg-blue-800 text-white px-8 py-4 rounded-lg font-semibold hover:bg-blue-950 transition-colors border border-blue-200"
               >
-                Consultoria Virtual
+                Conhecer treinamentos
               </Link>
             </div>
           </div>
@@ -35,125 +86,54 @@ export function Home() {
       <section className="py-16 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Por que Acessibilidade?</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Por que investir em acessibilidade?</h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Investir em acessibilidade não é apenas cumprir legislação, é ampliar mercado, melhorar a imagem e criar valor real.
+              Acessibilidade não é apenas obrigação legal. É qualidade de serviço, segurança, reputação e inclusão real.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-card p-6 rounded-xl border border-border">
-              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                <Users className="w-6 h-6 text-blue-600" />
-              </div>
-              <h3 className="text-xl font-semibold mb-2">45 milhões de brasileiros</h3>
-              <p className="text-muted-foreground">
-                Têm algum tipo de deficiência. Esse é um mercado consumidor significativo e crescente.
-              </p>
-            </div>
-
-            <div className="bg-card p-6 rounded-xl border border-border">
-              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-                <Target className="w-6 h-6 text-purple-600" />
-              </div>
-              <h3 className="text-xl font-semibold mb-2">Conformidade Legal</h3>
-              <p className="text-muted-foreground">
-                Lei Brasileira de Inclusão (LBI) exige acessibilidade em ambientes físicos e digitais.
-              </p>
-            </div>
-
-            <div className="bg-card p-6 rounded-xl border border-border">
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-                <Award className="w-6 h-6 text-green-600" />
-              </div>
-              <h3 className="text-xl font-semibold mb-2">Reputação e ESG</h3>
-              <p className="text-muted-foreground">
-                Empresas inclusivas têm melhor imagem, atraem talentos diversos e melhoram indicadores ESG.
-              </p>
-            </div>
+            {reasons.map((reason) => {
+              const Icon = reason.icon;
+              return (
+                <article key={reason.title} className="bg-card p-6 rounded-lg border border-border">
+                  <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center mb-4">
+                    <Icon className="w-6 h-6 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">{reason.title}</h3>
+                  <p className="text-muted-foreground">{reason.text}</p>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className="py-16 bg-muted/30">
+      <section className="py-16 bg-blue-50/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Nossas Soluções</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Soluções AccessPro</h2>
             <p className="text-lg text-muted-foreground">
-              Um ecossistema completo para sua jornada de acessibilidade
+              Um fluxo simples para diagnosticar, planejar, treinar e acompanhar melhorias.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Link to="/diagnostico" className="group bg-card p-6 rounded-xl border border-border hover:border-blue-500 hover:shadow-lg transition-all">
-              <h3 className="text-xl font-semibold mb-3 group-hover:text-blue-600 transition-colors">
-                Diagnóstico Empresarial
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                Avaliação completa do nível de acessibilidade da sua empresa com relatórios detalhados e recomendações.
-              </p>
-              <div className="flex items-center gap-2 text-blue-600 font-medium">
-                Iniciar diagnóstico
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
+            {solutions.map((solution) => (
+              <Link key={solution.to} to={solution.to} className="group bg-card p-6 rounded-lg border border-border hover:border-primary hover:shadow-md transition-all">
+                <h3 className="text-xl font-semibold mb-3 group-hover:text-primary transition-colors">
+                  {solution.title}
+                </h3>
+                <p className="text-muted-foreground mb-4">{solution.text}</p>
+                <div className="flex items-center gap-2 text-primary font-medium">
+                  {solution.action}
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </Link>
+            ))}
 
-            <Link to="/consultoria" className="group bg-card p-6 rounded-xl border border-border hover:border-purple-500 hover:shadow-lg transition-all">
-              <h3 className="text-xl font-semibold mb-3 group-hover:text-purple-600 transition-colors">
-                Consultoria Virtual
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                Orientações personalizadas, priorização de ações e roadmap de implementação com assistente inteligente.
-              </p>
-              <div className="flex items-center gap-2 text-purple-600 font-medium">
-                Acessar consultoria
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-
-            <Link to="/treinamentos" className="group bg-card p-6 rounded-xl border border-border hover:border-green-500 hover:shadow-lg transition-all">
-              <h3 className="text-xl font-semibold mb-3 group-hover:text-green-600 transition-colors">
-                Treinamentos Corporativos
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                Capacitação em atendimento acessível, Libras, acessibilidade digital e cultura inclusiva.
-              </p>
-              <div className="flex items-center gap-2 text-green-600 font-medium">
-                Ver treinamentos
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-
-            <Link to="/dashboard" className="group bg-card p-6 rounded-xl border border-border hover:border-orange-500 hover:shadow-lg transition-all">
-              <h3 className="text-xl font-semibold mb-3 group-hover:text-orange-600 transition-colors">
-                Dashboard de Métricas
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                Acompanhe indicadores, evolução, conformidade e impacto das iniciativas de acessibilidade.
-              </p>
-              <div className="flex items-center gap-2 text-orange-600 font-medium">
-                Ver dashboard
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-
-            <Link to="/blog" className="group bg-card p-6 rounded-xl border border-border hover:border-pink-500 hover:shadow-lg transition-all">
-              <h3 className="text-xl font-semibold mb-3 group-hover:text-pink-600 transition-colors">
-                Blog & Recursos
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                Artigos, notícias, legislação, tecnologias assistivas e boas práticas atualizadas.
-              </p>
-              <div className="flex items-center gap-2 text-pink-600 font-medium">
-                Explorar conteúdo
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-
-            <div className="bg-gradient-to-br from-blue-900 to-blue-700 p-6 rounded-xl text-white">
-              <h3 className="text-xl font-semibold mb-3">
-                Ferramentas de Acessibilidade
-              </h3>
+            <div className="bg-primary p-6 rounded-lg text-white">
+              <h3 className="text-xl font-semibold mb-3">Acessibilidade sempre ativa</h3>
               <ul className="space-y-2 mb-4">
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4" />
@@ -161,15 +141,15 @@ export function Home() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4" />
-                  <span>Ajuste de fonte</span>
+                  <span>Ajuste de tamanho da fonte</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4" />
                   <span>Leitura por voz</span>
                 </li>
               </ul>
-              <p className="text-sm text-blue-100">
-                Use o painel no canto inferior direito para ativar as ferramentas
+              <p className="text-sm text-blue-50">
+                O painel de acessibilidade permanece disponível no canto inferior direito.
               </p>
             </div>
           </div>

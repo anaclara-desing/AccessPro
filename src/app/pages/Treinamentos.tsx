@@ -1,170 +1,162 @@
-import { Clock, Users, Award, BookOpen, Video, FileText } from 'lucide-react';
+import { Award, BookOpen, Clock, FileText, ShieldCheck, Users, Video } from 'lucide-react';
+
+const contactEmail = 'contato@accesspro.com.br';
 
 const courses = [
   {
     title: 'Atendimento Acessível e Inclusivo',
     duration: '8 horas',
     format: 'Online ao vivo',
-    students: '2.4k',
-    level: 'Básico',
-    description: 'Aprenda técnicas de atendimento respeitoso e eficaz para pessoas com diferentes tipos de deficiência.',
-    topics: ['Comunicação acessível', 'Tipos de deficiência', 'Etiqueta e boas práticas', 'Casos práticos'],
+    audience: 'Equipes de atendimento, recepção e relacionamento',
+    level: 'Fundamental',
+    description: 'Capacitação prática para atender pessoas com deficiência com respeito, autonomia e comunicação clara.',
+    topics: ['Comunicação inclusiva', 'Atendimento a diferentes deficiências', 'Condutas recomendadas', 'Simulações práticas'],
     icon: Users,
-    color: 'blue',
   },
   {
-    title: 'Libras - Nível Básico',
+    title: 'Libras para Atendimento ao Cliente',
     duration: '40 horas',
-    format: 'Online gravado + prática',
-    students: '1.8k',
+    format: 'Online com prática guiada',
+    audience: 'Atendimento, RH, vendas e suporte',
     level: 'Básico',
-    description: 'Curso introdutório de Língua Brasileira de Sinais para comunicação no ambiente corporativo.',
-    topics: ['Alfabeto manual', 'Vocabulário empresarial', 'Frases do cotidiano', 'Prática conversacional'],
+    description: 'Introdução à Língua Brasileira de Sinais com foco em situações reais do ambiente corporativo.',
+    topics: ['Alfabeto manual', 'Saudações e orientação', 'Vocabulário empresarial', 'Prática de atendimento'],
     icon: Video,
-    color: 'purple',
   },
   {
-    title: 'Acessibilidade Digital - WCAG',
+    title: 'Acessibilidade Digital e WCAG',
     duration: '16 horas',
     format: 'Online ao vivo',
-    students: '3.1k',
+    audience: 'Design, tecnologia, produto e marketing',
     level: 'Intermediário',
-    description: 'Desenvolvimento web acessível segundo as diretrizes WCAG 2.1 para sites e aplicações.',
-    topics: ['Padrões WCAG', 'HTML semântico', 'ARIA labels', 'Testes de acessibilidade'],
+    description: 'Boas práticas para criar sites, sistemas e conteúdos digitais alinhados às WCAG 2.2 e ao eMAG.',
+    topics: ['HTML semântico', 'Contraste e foco visível', 'ARIA quando necessário', 'Testes com teclado e leitores de tela'],
     icon: BookOpen,
-    color: 'green',
   },
   {
-    title: 'Gestão da Diversidade e Inclusão',
+    title: 'Gestão Inclusiva para Lideranças',
     duration: '12 horas',
-    format: 'Presencial',
-    students: '1.2k',
-    level: 'Avançado',
-    description: 'Estratégias para líderes implementarem cultura inclusiva e gerenciarem equipes diversas.',
-    topics: ['Liderança inclusiva', 'Recrutamento PcD', 'Compliance legal', 'Indicadores de inclusão'],
+    format: 'Presencial ou online',
+    audience: 'Gestores, RH e lideranças de área',
+    level: 'Estratégico',
+    description: 'Preparação de líderes para contratar, desenvolver e reter profissionais com deficiência.',
+    topics: ['Cultura inclusiva', 'Processo seletivo acessível', 'Adaptações razoáveis', 'Indicadores de inclusão'],
     icon: Award,
-    color: 'orange',
   },
   {
-    title: 'Tecnologias Assistivas',
+    title: 'Tecnologias Assistivas no Trabalho',
     duration: '6 horas',
     format: 'Online gravado',
-    students: '980',
-    level: 'Básico',
-    description: 'Conheça ferramentas e tecnologias que auxiliam pessoas com deficiência no trabalho.',
-    topics: ['Leitores de tela', 'Software de ampliação', 'Recursos de voz', 'Dispositivos adaptativos'],
+    audience: 'RH, TI, facilities e gestores',
+    level: 'Fundamental',
+    description: 'Visão prática sobre recursos que ampliam autonomia e produtividade de colaboradores com deficiência.',
+    topics: ['Leitores de tela', 'Ampliação e contraste', 'Reconhecimento de voz', 'Dispositivos adaptados'],
     icon: FileText,
-    color: 'pink',
   },
   {
-    title: 'Legislação e Compliance',
+    title: 'Legislação, Cotas e Compliance',
     duration: '4 horas',
     format: 'Online gravado',
-    students: '2.7k',
-    level: 'Básico',
-    description: 'Entenda as leis brasileiras sobre acessibilidade e como garantir conformidade legal.',
-    topics: ['LBI', 'Lei de Cotas', 'NBR 9050', 'Penalidades e fiscalização'],
-    icon: BookOpen,
-    color: 'red',
+    audience: 'Jurídico, RH, compliance e diretoria',
+    level: 'Executivo',
+    description: 'Panorama das principais obrigações brasileiras e como estruturar evidências de conformidade.',
+    topics: ['Lei Brasileira de Inclusão', 'Lei de Cotas', 'NBR 9050', 'Plano de ação e documentação'],
+    icon: ShieldCheck,
   },
 ];
 
-const colorClasses = {
-  blue: { bg: 'bg-blue-100', text: 'text-blue-600', border: 'border-blue-200' },
-  purple: { bg: 'bg-purple-100', text: 'text-purple-600', border: 'border-purple-200' },
-  green: { bg: 'bg-green-100', text: 'text-green-600', border: 'border-green-200' },
-  orange: { bg: 'bg-orange-100', text: 'text-orange-600', border: 'border-orange-200' },
-  pink: { bg: 'bg-pink-100', text: 'text-pink-600', border: 'border-pink-200' },
-  red: { bg: 'bg-red-100', text: 'text-red-600', border: 'border-red-200' },
-};
+function courseMailto(courseTitle: string) {
+  const subject = encodeURIComponent(`Interesse no treinamento: ${courseTitle}`);
+  const body = encodeURIComponent(
+    `Olá, equipe AccessPro.\n\nTenho interesse no treinamento "${courseTitle}".\n\nEmpresa:\nNúmero de participantes:\nFormato preferido:\nMelhor contato:\n`
+  );
+  return `mailto:${contactEmail}?subject=${subject}&body=${body}`;
+}
 
 export function Treinamentos() {
   return (
     <div className="min-h-screen bg-background py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-4">Treinamentos Corporativos</h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Capacite sua equipe com cursos especializados em acessibilidade, inclusão e diversidade
+          <h1 className="text-4xl font-bold mb-4">Treinamentos em Acessibilidade Empresarial</h1>
+          <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+            Programas objetivos para equipes que precisam atender melhor, cumprir normas e manter uma cultura acessível no dia a dia.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          <div className="bg-card border border-border rounded-xl p-6 text-center">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          <div className="bg-card border border-border rounded-lg p-6 text-center">
             <div className="text-4xl font-bold text-primary mb-2">6</div>
-            <p className="text-muted-foreground">Cursos Disponíveis</p>
+            <p className="text-muted-foreground">programas disponíveis</p>
           </div>
-          <div className="bg-card border border-border rounded-xl p-6 text-center">
-            <div className="text-4xl font-bold text-primary mb-2">12k+</div>
-            <p className="text-muted-foreground">Alunos Treinados</p>
+          <div className="bg-card border border-border rounded-lg p-6 text-center">
+            <div className="text-4xl font-bold text-primary mb-2">100%</div>
+            <p className="text-muted-foreground">conteúdo com foco prático</p>
           </div>
-          <div className="bg-card border border-border rounded-xl p-6 text-center">
-            <div className="text-4xl font-bold text-primary mb-2">4.8/5</div>
-            <p className="text-muted-foreground">Avaliação Média</p>
+          <div className="bg-card border border-border rounded-lg p-6 text-center">
+            <div className="text-4xl font-bold text-primary mb-2">WCAG</div>
+            <p className="text-muted-foreground">referências técnicas atuais</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {courses.map((course, index) => {
+          {courses.map((course) => {
             const Icon = course.icon;
-            const colors = colorClasses[course.color as keyof typeof colorClasses];
 
             return (
-              <div key={index} className="bg-card border border-border rounded-xl p-6 hover:shadow-lg transition-shadow">
+              <article key={course.title} className="bg-card border border-border rounded-lg p-6 hover:border-primary hover:shadow-md transition-all">
                 <div className="flex items-start gap-4 mb-4">
-                  <div className={`w-12 h-12 ${colors.bg} rounded-lg flex items-center justify-center flex-shrink-0`}>
-                    <Icon className={`w-6 h-6 ${colors.text}`} />
+                  <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Icon className="w-6 h-6 text-primary" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-xl font-semibold mb-2">{course.title}</h3>
-                    <p className="text-sm text-muted-foreground mb-3">{course.description}</p>
+                    <h2 className="text-xl font-semibold mb-2">{course.title}</h2>
+                    <p className="text-sm text-muted-foreground">{course.description}</p>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap gap-2 mb-4">
-                  <span className={`px-3 py-1 ${colors.bg} ${colors.text} rounded-full text-sm`}>
-                    {course.level}
-                  </span>
+                  <span className="px-3 py-1 bg-blue-50 text-primary rounded-full text-sm">{course.level}</span>
                   <span className="px-3 py-1 bg-muted rounded-full text-sm flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     {course.duration}
                   </span>
-                  <span className="px-3 py-1 bg-muted rounded-full text-sm flex items-center gap-1">
-                    <Users className="w-3 h-3" />
-                    {course.students} alunos
-                  </span>
+                  <span className="px-3 py-1 bg-muted rounded-full text-sm">{course.format}</span>
                 </div>
 
-                <div className="mb-4">
-                  <p className="text-sm font-medium mb-2">Formato: {course.format}</p>
-                  <div className="space-y-1">
-                    {course.topics.map((topic, i) => (
-                      <div key={i} className="text-sm text-muted-foreground flex items-center gap-2">
-                        <div className={`w-1 h-1 rounded-full ${colors.bg}`}></div>
-                        {topic}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <p className="text-sm font-medium mb-2">Indicado para: {course.audience}</p>
+                <ul className="space-y-1 mb-5">
+                  {course.topics.map((topic) => (
+                    <li key={topic} className="text-sm text-muted-foreground flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+                      {topic}
+                    </li>
+                  ))}
+                </ul>
 
-                <button className={`w-full ${colors.bg} ${colors.text} py-3 rounded-lg font-semibold hover:opacity-80 transition-opacity`}>
-                  Inscrever Equipe
-                </button>
-              </div>
+                <a
+                  href={courseMailto(course.title)}
+                  className="inline-flex w-full items-center justify-center bg-primary text-primary-foreground py-3 rounded-lg font-semibold hover:bg-blue-800 transition-colors"
+                >
+                  Solicitar treinamento
+                </a>
+              </article>
             );
           })}
         </div>
 
-        <div className="mt-12 bg-gradient-to-br from-blue-900 to-blue-700 rounded-xl p-8 text-white">
+        <div className="mt-12 bg-primary rounded-lg p-8 text-white">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-2xl font-bold mb-4">Treinamento Personalizado</h2>
-            <p className="mb-6">
-              Precisa de um curso sob medida para as necessidades específicas da sua empresa?
-              Criamos programas personalizados com conteúdo, duração e formato adaptados.
+            <h2 className="text-2xl font-bold mb-4">Treinamento personalizado para sua empresa</h2>
+            <p className="mb-6 text-blue-50">
+              Adaptamos carga horária, exemplos e exercícios ao seu setor, porte e nível atual de maturidade em acessibilidade.
             </p>
-            <button className="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors">
-              Solicitar Proposta Personalizada
-            </button>
+            <a
+              href={`mailto:${contactEmail}?subject=${encodeURIComponent('Solicitação de treinamento personalizado AccessPro')}`}
+              className="inline-flex bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors"
+            >
+              Solicitar proposta personalizada
+            </a>
           </div>
         </div>
       </div>
