@@ -1,37 +1,67 @@
-import { AlertTriangle, CheckCircle, Target, TrendingDown, TrendingUp, Users } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, CheckCircle, Loader2, Target, Users } from 'lucide-react';
 import { Link } from 'react-router';
-import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { getDashboardMetrics } from '../services/dashboardService';
+import type { DashboardMetric } from '../data/dashboardSeed';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../components/ui/chart';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
-const monthlyData = [
-  { month: 'Jan', score: 45, incidents: 12 },
-  { month: 'Fev', score: 52, incidents: 10 },
-  { month: 'Mar', score: 58, incidents: 8 },
-  { month: 'Abr', score: 64, incidents: 6 },
-  { month: 'Mai', score: 72, incidents: 4 },
-  { month: 'Jun', score: 78, incidents: 3 },
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  'Índice geral de acessibilidade': Target,
+  'Ações concluídas': CheckCircle,
+  'Incidentes relatados': AlertTriangle,
+  'Colaboradores treinados': Users,
+};
+
+const chartData = [
+  { month: 'Jan', index: 68, actions: 28, incidents: 5 },
+  { month: 'Fev', index: 71, actions: 31, incidents: 4 },
+  { month: 'Mar', index: 73, actions: 36, incidents: 4 },
+  { month: 'Abr', index: 74, actions: 39, incidents: 3 },
+  { month: 'Mai', index: 76, actions: 41, incidents: 3 },
+  { month: 'Jun', index: 78, actions: 42, incidents: 2 },
 ];
 
-const categoryData = [
-  { category: 'Física', score: 85 },
-  { category: 'Digital', score: 72 },
-  { category: 'Atendimento', score: 68 },
-  { category: 'RH', score: 90 },
-];
-
-const complianceData = [
-  { name: 'Conforme', value: 75, color: '#1e3a8a' },
-  { name: 'Em andamento', value: 18, color: '#60a5fa' },
-  { name: 'Pendente', value: 7, color: '#bfdbfe' },
-];
-
-const trainingData = [
-  { name: 'Libras para Atendimento', completed: 24, total: 30 },
-  { name: 'Atendimento Acessível', completed: 45, total: 50 },
-  { name: 'Acessibilidade Digital e WCAG', completed: 12, total: 15 },
-  { name: 'Gestão Inclusiva', completed: 8, total: 10 },
-];
+const chartConfig = {
+  index: {
+    label: 'Índice de acessibilidade',
+    color: 'var(--color-chart-1)',
+  },
+  actions: {
+    label: 'Ações concluídas',
+    color: 'var(--color-chart-2)',
+  },
+  incidents: {
+    label: 'Incidentes',
+    color: 'var(--color-chart-3)',
+  },
+};
 
 export function Dashboard() {
+  const [metrics, setMetrics] = useState<DashboardMetric[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    setIsLoading(true);
+    getDashboardMetrics()
+      .then((data) => {
+        if (isMounted) {
+          setMetrics(data);
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-background py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -40,157 +70,96 @@ export function Dashboard() {
           <p className="text-muted-foreground">Acompanhe métricas, evolução e conformidade em um painel executivo.</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div className="bg-card border border-border rounded-lg p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
-                <Target className="w-5 h-5 text-primary" />
-              </div>
-              <span className="flex items-center gap-1 text-primary text-sm font-medium">
-                <TrendingUp className="w-4 h-4" />
-                +12%
-              </span>
-            </div>
-            <div className="text-3xl font-bold mb-1">78%</div>
-            <p className="text-sm text-muted-foreground">Índice geral de acessibilidade</p>
-          </div>
-
-          <div className="bg-card border border-border rounded-lg p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
-                <CheckCircle className="w-5 h-5 text-primary" />
-              </div>
-              <span className="flex items-center gap-1 text-primary text-sm font-medium">
-                <TrendingUp className="w-4 h-4" />
-                +8%
-              </span>
-            </div>
-            <div className="text-3xl font-bold mb-1">89</div>
-            <p className="text-sm text-muted-foreground">Ações concluídas</p>
-          </div>
-
-          <div className="bg-card border border-border rounded-lg p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
-                <AlertTriangle className="w-5 h-5 text-primary" />
-              </div>
-              <span className="flex items-center gap-1 text-primary text-sm font-medium">
-                <TrendingDown className="w-4 h-4" />
-                -65%
-              </span>
-            </div>
-            <div className="text-3xl font-bold mb-1">3</div>
-            <p className="text-sm text-muted-foreground">Incidentes no mês</p>
-          </div>
-
-          <div className="bg-card border border-border rounded-lg p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
-                <Users className="w-5 h-5 text-primary" />
-              </div>
-              <span className="flex items-center gap-1 text-primary text-sm font-medium">
-                <TrendingUp className="w-4 h-4" />
-                +24
-              </span>
-            </div>
-            <div className="text-3xl font-bold mb-1">89</div>
-            <p className="text-sm text-muted-foreground">Colaboradores treinados</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h2 className="text-xl font-semibold mb-4">Evolução do índice de acessibilidade</h2>
-            <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={monthlyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#dbeafe" />
-                <XAxis dataKey="month" stroke="#1e3a8a" />
-                <YAxis stroke="#1e3a8a" />
-                <Tooltip />
-                <Legend />
-                <Line type="monotone" dataKey="score" stroke="#1e3a8a" strokeWidth={2} name="Índice (%)" />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h2 className="text-xl font-semibold mb-4">Pontuação por categoria</h2>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={categoryData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#dbeafe" />
-                <XAxis dataKey="category" stroke="#1e3a8a" />
-                <YAxis stroke="#1e3a8a" />
-                <Tooltip />
-                <Bar dataKey="score" fill="#2563eb" name="Pontuação (%)" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h2 className="text-xl font-semibold mb-4">Status de conformidade</h2>
-            <ResponsiveContainer width="100%" height={250}>
-              <PieChart>
-                <Pie data={complianceData} cx="50%" cy="50%" innerRadius={60} outerRadius={90} paddingAngle={5} dataKey="value">
-                  {complianceData.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="grid grid-cols-3 gap-4 mt-4">
-              {complianceData.map((item) => (
-                <div key={item.name} className="text-center">
-                  <div className="flex items-center justify-center gap-2 mb-1">
-                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} aria-hidden="true"></div>
-                    <span className="text-2xl font-bold">{item.value}%</span>
-                  </div>
-                  <p className="text-sm text-muted-foreground">{item.name}</p>
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="bg-card border border-border rounded-lg p-6 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="h-10 w-10 rounded-lg bg-muted animate-pulse" />
+                  <div className="h-4 w-24 rounded bg-muted animate-pulse" />
                 </div>
-              ))}
-            </div>
+                <div className="h-8 w-20 rounded bg-muted animate-pulse mb-3" />
+                <div className="h-4 w-32 rounded bg-muted animate-pulse" />
+              </div>
+            ))}
           </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {metrics.map((metric) => {
+              const Icon = iconMap[metric.title] ?? Target;
 
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h2 className="text-xl font-semibold mb-4">Progresso dos treinamentos</h2>
-            <div className="space-y-4">
-              {trainingData.map((training) => (
-                <div key={training.name}>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium">{training.name}</span>
-                    <span className="text-sm text-muted-foreground">
-                      {training.completed}/{training.total}
+              return (
+                <div key={metric.id} className="bg-card border border-border rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-300">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
+                      <Icon className="w-5 h-5 text-primary" />
+                    </div>
+                    <span className="text-primary text-sm font-medium">
+                      {metric.change}
                     </span>
                   </div>
-                  <div className="w-full bg-blue-50 rounded-full h-2">
-                    <div className="bg-primary h-2 rounded-full transition-all" style={{ width: `${(training.completed / training.total) * 100}%` }}></div>
+                  <div className="text-3xl font-bold mb-1">{metric.value}</div>
+                  <p className="text-sm text-muted-foreground">{metric.title}</p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <div className="bg-card border border-border rounded-lg p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold">Resumo dos indicadores</h2>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+                {isLoading ? 'Atualizando' : 'Atualizado'}
+              </div>
+            </div>
+            <div className="space-y-4">
+              {metrics.map((metric) => (
+                <div key={`${metric.id}-note`} className="rounded-lg border border-border bg-blue-50/40 p-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="font-semibold">{metric.title}</p>
+                      <p className="text-sm text-muted-foreground">{metric.note}</p>
+                    </div>
+                    <span className="text-sm font-semibold text-primary">{metric.value}</span>
                   </div>
                 </div>
               ))}
             </div>
+          </div>
 
-            <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-              <p className="text-sm text-muted-foreground mb-1">Taxa de conclusão geral</p>
-              <p className="text-2xl font-bold text-primary">
-                {Math.round(
-                  (trainingData.reduce((acc, t) => acc + t.completed, 0) /
-                    trainingData.reduce((acc, t) => acc + t.total, 0)) *
-                    100
-                )}
-                %
-              </p>
-            </div>
+          <div className="bg-card border border-border rounded-lg p-6 shadow-sm">
+            <h2 className="text-xl font-semibold mb-4">Evolução dos indicadores</h2>
+            <ChartContainer config={chartConfig} className="h-[280px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData}>
+                  <defs>
+                    <linearGradient id="colorIndex" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="5%" stopColor="var(--color-chart-1)" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="var(--color-chart-1)" stopOpacity={0.05} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="month" tickLine={false} axisLine={false} />
+                  <YAxis tickLine={false} axisLine={false} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Area type="monotone" dataKey="index" stroke="var(--color-chart-1)" fill="url(#colorIndex)" strokeWidth={3} />
+                  <Area type="monotone" dataKey="actions" stroke="var(--color-chart-2)" fill="transparent" strokeWidth={2} />
+                  <Area type="monotone" dataKey="incidents" stroke="var(--color-chart-3)" fill="transparent" strokeWidth={2} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </ChartContainer>
           </div>
         </div>
 
         <div className="mt-6 bg-primary rounded-lg p-6 text-white">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-semibold mb-2">Próxima auditoria: 15/06/2026</h2>
+              <h2 className="text-xl font-semibold mb-2">Próxima auditoria: a definir</h2>
               <p className="text-blue-50">
-                Continue implementando melhorias para alcançar a meta de 85% até a próxima avaliação.
+                O calendário de auditoria será informado com base no plano de conformidade da sua organização.
               </p>
             </div>
             <Link to="/diagnostico" className="bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors whitespace-nowrap">

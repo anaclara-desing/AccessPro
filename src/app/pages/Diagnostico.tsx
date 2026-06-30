@@ -1,52 +1,20 @@
-import { useState } from 'react';
-import { AlertCircle, CheckCircle, Circle, Download } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertCircle, CheckCircle, Circle, ChevronDown, Download } from 'lucide-react';
+import { diagnosticQuestions } from '../data/diagnosticQuestions';
 
-const questions = [
-  {
-    category: 'Acessibilidade física',
-    items: [
-      'Há rota acessível da entrada até as áreas de atendimento?',
-      'Os banheiros possuem adaptações conforme a NBR 9050?',
-      'Existe sinalização visual e tátil em pontos importantes?',
-      'As portas e corredores permitem circulação com cadeira de rodas?',
-      'Há vagas reservadas, sinalizadas e próximas ao acesso principal?',
-    ],
-  },
-  {
-    category: 'Acessibilidade digital',
-    items: [
-      'O site pode ser navegado apenas com teclado?',
-      'Imagens informativas possuem texto alternativo adequado?',
-      'As cores têm contraste suficiente para leitura confortável?',
-      'Formulários possuem rótulos claros e mensagens de erro acessíveis?',
-      'Vídeos e materiais multimídia possuem legendas ou transcrição?',
-    ],
-  },
-  {
-    category: 'Atendimento e comunicação',
-    items: [
-      'A equipe recebeu treinamento em atendimento acessível?',
-      'Há canal para solicitar apoio, Libras ou formatos alternativos?',
-      'Documentos importantes estão disponíveis em formatos acessíveis?',
-      'A comunicação com clientes evita termos inadequados ou capacitistas?',
-      'A empresa possui orientação formal sobre atendimento inclusivo?',
-    ],
-  },
-  {
-    category: 'Recursos humanos',
-    items: [
-      'Há processo estruturado para contratação de pessoas com deficiência?',
-      'A empresa acompanha o cumprimento da Lei de Cotas, quando aplicável?',
-      'Gestores recebem orientação sobre adaptações razoáveis?',
-      'O ambiente de trabalho é ajustado às necessidades dos colaboradores?',
-      'Existem indicadores de inclusão acompanhados periodicamente?',
-    ],
-  },
-];
+const questions = diagnosticQuestions;
 
 export function Diagnostico() {
-  const [answers, setAnswers] = useState<Record<string, boolean>>({});
+  const [answers, setAnswers] = useState<Record<string, boolean>>(() => {
+    const stored = localStorage.getItem('accesspro-diagnostic-answers');
+    return stored ? JSON.parse(stored) : {};
+  });
   const [showResults, setShowResults] = useState(false);
+  const [showDownloadOptions, setShowDownloadOptions] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem('accesspro-diagnostic-answers', JSON.stringify(answers));
+  }, [answers]);
 
   const handleAnswer = (category: string, index: number, value: boolean) => {
     setAnswers({ ...answers, [`${category}-${index}`]: value });
@@ -56,6 +24,7 @@ export function Diagnostico() {
   const positiveAnswers = Object.values(answers).filter(Boolean).length;
   const answeredQuestions = Object.keys(answers).length;
   const score = Math.round((positiveAnswers / totalQuestions) * 100);
+  const progress = totalQuestions > 0 ? Math.round((answeredQuestions / totalQuestions) * 100) : 0;
 
   const getScoreMessage = () => {
     if (score >= 80) return 'Sua empresa demonstra boa maturidade em acessibilidade. Mantenha auditorias periódicas e melhoria contínua.';
@@ -64,37 +33,73 @@ export function Diagnostico() {
     return 'O cenário exige ação imediata. Comece por rotas acessíveis, atendimento, canais digitais e conformidade legal.';
   };
 
-  const downloadReport = () => {
-    const lines = [
-      'Relatório de Diagnóstico de Acessibilidade - AccessPro',
-      '',
-      `Pontuação geral: ${score}%`,
-      `Perguntas respondidas: ${answeredQuestions}/${totalQuestions}`,
-      '',
-      getScoreMessage(),
-      '',
-      'Respostas:',
-      ...questions.flatMap((category) => [
-        '',
-        category.category,
-        ...category.items.map((item, index) => {
-          const value = answers[`${category.category}-${index}`];
-          const status = value === undefined ? 'Não respondido' : value ? 'Sim' : 'Não';
-          return `- ${item} ${status}`;
-        }),
-      ]),
-      '',
-      'Próximos passos recomendados:',
-      '- Validar os pontos críticos com uma auditoria técnica.',
-      '- Treinar equipes de atendimento, RH, liderança e tecnologia.',
-      '- Definir responsáveis, prazos e evidências para cada ação.',
-    ];
+  const clearAnswers = () => {
+    setAnswers({});
+    setShowResults(false);
+  };
 
-    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const getReportLines = () => [
+    'Relatório de Diagnóstico de Acessibilidade - AccessPro',
+    '',
+    `Pontuação geral: ${score}%`,
+    `Perguntas respondidas: ${answeredQuestions}/${totalQuestions}`,
+    '',
+    getScoreMessage(),
+    '',
+    'Respostas:',
+    ...questions.flatMap((category) => [
+      '',
+      category.category,
+      ...category.items.map((item, index) => {
+        const value = answers[`${category.category}-${index}`];
+        const status = value === undefined ? 'Não respondido' : value ? 'Sim' : 'Não';
+        return `- ${item} ${status}`;
+      }),
+    ]),
+    '',
+    'Recomendações com base em referências aplicáveis:',
+    '- Verificar conformidade com a NBR 9050 para acessibilidade física e a Lei Brasileira de Inclusão.',
+    '- Revisar critérios de acessibilidade digital com base nas diretrizes WCAG e práticas de usabilidade.',
+    '- Avaliar os processos de atendimento e RH para garantir acessibilidade, adaptação razoável e formação contínua.',
+    '- Definir responsáveis, prazos e evidências para cada ação.',
+  ];
+
+  const downloadReport = (format: 'txt' | 'csv' | 'doc' = 'txt') => {
+    const reportLines = getReportLines();
+
+    let content = '';
+    let fileName = 'diagnostico-accesspro';
+    let mimeType = 'text/plain;charset=utf-8';
+
+    if (format === 'csv') {
+      const csvRows = [
+        ['Categoria', 'Pergunta', 'Resposta'],
+        ...questions.flatMap((category) =>
+          category.items.map((item, index) => {
+            const value = answers[`${category.category}-${index}`];
+            const status = value === undefined ? 'Não respondido' : value ? 'Sim' : 'Não';
+            return [category.category, item, status];
+          }),
+        ),
+      ];
+
+      content = csvRows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+      fileName += '.csv';
+      mimeType = 'text/csv;charset=utf-8';
+    } else if (format === 'doc') {
+      content = reportLines.join('\r\n');
+      fileName += '.doc';
+      mimeType = 'application/msword;charset=utf-8';
+    } else {
+      content = reportLines.join('\n');
+      fileName += '.txt';
+    }
+
+    const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'diagnostico-accesspro.txt';
+    link.download = fileName;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -109,15 +114,57 @@ export function Diagnostico() {
           </p>
         </div>
 
+        <section className="mb-8 rounded-xl border border-border bg-blue-50/60 p-6">
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <h2 className="text-lg font-semibold">Referências e base do diagnóstico</h2>
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+              {answeredQuestions}/{totalQuestions} respondidas
+            </span>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            Este checklist é um ponto de partida para organização interna e não substitui auditoria técnica formal.
+          </p>
+          <div className="mb-4">
+            <div className="flex items-center justify-between text-xs font-medium text-muted-foreground mb-2">
+              <span>Progresso</span>
+              <span>{progress}%</span>
+            </div>
+            <div className="h-2 rounded-full bg-white/70">
+              <div className="h-2 rounded-full bg-primary transition-all duration-300" style={{ width: `${progress}%` }} />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div className="rounded-lg bg-white p-3 border border-border">
+              <span className="font-medium text-primary block mb-1">NBR 9050</span>
+              <span className="text-muted-foreground">Acessibilidade em ambientes físicos e edifícios.</span>
+            </div>
+            <div className="rounded-lg bg-white p-3 border border-border">
+              <span className="font-medium text-primary block mb-1">WCAG</span>
+              <span className="text-muted-foreground">Diretrizes para acessibilidade digital e conteúdo web.</span>
+            </div>
+            <div className="rounded-lg bg-white p-3 border border-border">
+              <span className="font-medium text-primary block mb-1">Lei Brasileira de Inclusão</span>
+              <span className="text-muted-foreground">Garantia de acesso, participação e inclusão em serviços e ambientes.</span>
+            </div>
+            <div className="rounded-lg bg-white p-3 border border-border">
+              <span className="font-medium text-primary block mb-1">Lei de Cotas</span>
+              <span className="text-muted-foreground">Requisitos relacionados à contratação de pessoas com deficiência, quando aplicável.</span>
+            </div>
+          </div>
+        </section>
+
         {!showResults ? (
           <div className="space-y-8">
             {questions.map((category, catIndex) => (
-              <section key={category.category} className="bg-card p-6 rounded-lg border border-border">
+              <section key={category.category} className="bg-card p-6 rounded-lg border border-border shadow-sm hover:shadow-md transition-all duration-300">
                 <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                  <span className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center text-primary font-bold">
+                  <span className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-primary font-bold shadow-sm">
                     {catIndex + 1}
                   </span>
-                  {category.category}
+                  <span className="flex items-center gap-2">
+                    <category.icon className="w-5 h-5 text-primary" />
+                    {category.category}
+                  </span>
                 </h2>
                 <div className="space-y-4">
                   {category.items.map((question, qIndex) => (
@@ -160,7 +207,14 @@ export function Diagnostico() {
               </section>
             ))}
 
-            <div className="flex justify-center pt-4">
+            <div className="flex flex-col sm:flex-row justify-center gap-3 pt-4">
+              <button
+                type="button"
+                onClick={clearAnswers}
+                className="px-6 py-3 rounded-lg border border-border font-semibold hover:bg-blue-50 transition-colors"
+              >
+                Limpar respostas
+              </button>
               <button
                 type="button"
                 onClick={() => setShowResults(true)}
@@ -205,14 +259,46 @@ export function Diagnostico() {
               >
                 Refazer diagnóstico
               </button>
-              <button
-                type="button"
-                onClick={downloadReport}
-                className="flex-1 flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-blue-800 transition-colors"
-              >
-                <Download className="w-5 h-5" />
-                Baixar relatório
-              </button>
+              <div className="relative flex-1">
+                <button
+                  type="button"
+                  onClick={() => setShowDownloadOptions((prev) => !prev)}
+                  className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-blue-800 transition-colors"
+                  aria-haspopup="menu"
+                  aria-expanded={showDownloadOptions}
+                >
+                  <Download className="w-5 h-5" />
+                  Baixar relatório
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+
+                {showDownloadOptions && (
+                  <div className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-card shadow-lg z-20">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDownloadOptions(false);
+                        downloadReport('csv');
+                      }}
+                      className="flex w-full items-center justify-between px-4 py-3 text-sm hover:bg-accent"
+                    >
+                      <span>Excel</span>
+                      <span className="text-muted-foreground">.csv</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDownloadOptions(false);
+                        downloadReport('doc');
+                      }}
+                      className="flex w-full items-center justify-between px-4 py-3 text-sm hover:bg-accent"
+                    >
+                      <span>Word</span>
+                      <span className="text-muted-foreground">.doc</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}
